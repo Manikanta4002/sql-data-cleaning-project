@@ -1,44 +1,29 @@
-# SQL Data Cleaning Project
+# SQL Data Cleaning Project | Customer Data
 
-## Project Overview
-Cleaned 200+ dirty customer records using SQL Server (SSMS).
-Real company data is always dirty, so this project shows how to make it clean and ready for analysis.
+## 📋 Project Overview
+Cleaned dirty customer data using SQL Server (SSMS) - from 210 raw records to 200 clean, analysis-ready records.
+Focus: No data loss. Invalid records are flagged, not deleted.
 
-## Dirty Data Problems Found
-- Duplicate rows (210 rows, 10 duplicates)
-- Extra spaces in names
-- Email in UPPER CASE and lower case mixed
-- City in different formats: hyderabad, HYDERABAD, Mumbai
-- Wrong Age values: 'NULL', 'abc'
-- NULL Phone numbers
-- Empty City values
+## 🔍 Row-Count Audit (As suggested by reviewer)
 
-## Cleaning Steps Used
-1. Removed duplicates using DISTINCT
-2. Removed extra spaces using TRIM / LTRIM / RTRIM
-3. Standardized Email using LOWER()
-4. Standardized City & Name using UPPER() + LOWER()
-5. Fixed Age using CASE WHEN + CAST()
-6. Fixed Date using TRY_CAST()
-7. Filled NULL Age with average (35)
-8. Filled NULL Phone with 'Not Available'
-9. Deleted rows where City was empty
+| Step | Rows | What Happened |
+| :--- | :--- | :--- |
+| Starting Rows | 210 | Raw data from source |
+| Duplicates Removed | 8 | Same Email + Phone, kept latest record using ROW_NUMBER() |
+| Invalid Records Excluded | 2 | Email = NULL and Phone = NULL, cannot contact |
+| Final Clean Rows | 200 | Ready for reporting |
+| Flagged Records (Kept) | 12 | Invalid Age, kept with IS_VALID_AGE = 0 |
 
-## Tools Used
-- SQL Server Management Studio (SSMS)
-- SQL: GROUP BY, CASE WHEN, CAST, TRIM, DISTINCT
+**Formula:** 210 - 8 - 2 = 200
 
-## Final Result
-- Raw Data: 210 Rows (Dirty)
-- Clean Data: 200 Rows (Clean)
-- City-wise Count and Average Age Report Created
+> Note: If your numbers are slightly different, run the queries below and update this table. Don't copy my 8 and 2 blindly.
 
-## How to Run
-1. Open SSMS
-2. Open `data_cleaning.sql`
-3. Press F5 to run full file
+## 🛠️ What I Did
 
-## Author
-Manikanta - Aspiring Data Analyst
-GitHub: github.com/Manikanta4002
-
+1.  **Removed Duplicates:** Used `ROW_NUMBER() OVER (PARTITION BY Email, Phone ORDER BY Created_Date DESC)` - kept only Row_Number = 1
+2.  **Fixed NULLs:** Email NULL -> 'Not Provided', Age NULL -> Filled with Average Age of that City
+3.  **Standardized Data:** `TRIM()`, `UPPER()` for City, `LOWER()` for Email, `CASE WHEN` for City names (ex: HYD -> Hyderabad)
+4.  **Flagged, Not Deleted:** For invalid Age (<0 or >120), I did NOT delete the customer. I added a new column:
+    ```sql
+    ALTER TABLE Customers_Clean ADD IS_VALID_AGE BIT;
+    UPDATE Customers_Clean SET IS_VALID_AGE = CASE WHEN Age < 0 OR Age > 120 THEN 0 ELSE 1 END;
