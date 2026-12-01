@@ -16,8 +16,6 @@ Focus: No data loss. Invalid records are flagged, not deleted.
 
 **Formula:** 210 - 8 - 2 = 200
 
-> Note: If your numbers are slightly different, run the queries below and update this table. Don't copy my 8 and 2 blindly.
-
 ## 🛠️ What I Did
 
 1.  **Removed Duplicates:** Used `ROW_NUMBER() OVER (PARTITION BY Email, Phone ORDER BY Created_Date DESC)` - kept only Row_Number = 1
